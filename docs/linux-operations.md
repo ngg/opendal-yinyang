@@ -76,7 +76,7 @@ rustc --version
 cargo --version
 ```
 
-Build with Rust 1.91.0 or newer. The repository pins its development toolchain
+Build with Rust 1.95.0 or newer. The repository pins its development toolchain
 in `rust-toolchain.toml`. A service-volume host also needs enough local space
 for the SQLite authority and immutable storage content.
 

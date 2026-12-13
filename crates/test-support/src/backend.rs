@@ -18,7 +18,7 @@
 #![allow(dead_code)]
 
 use opendal::raw::*;
-use opendal::{Buffer, BytesRange, Metadata, MetadataBuilder, OperationContext, Operator};
+use opendal::{Buffer, BytesRange, Hints, Metadata, MetadataBuilder, OperationContext, Operator};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -147,19 +147,21 @@ impl Service for TestService {
     }
 
     fn capability(&self) -> opendal::Capability {
-        opendal::Capability {
-            stat: true,
-            read: true,
-            write: true,
-            write_can_multi: self.write_can_multi,
-            write_can_empty: true,
-            write_with_if_match: true,
-            write_with_if_not_exists: true,
-            delete: true,
-            delete_with_if_match: true,
-            shared: true,
-            ..Default::default()
-        }
+        opendal::Capability::new()
+            .with_stat(true)
+            .with_read(true)
+            .with_read_with_if_match(true)
+            .with_write(true)
+            .with_write_can_multi(self.write_can_multi)
+            .with_write_can_empty(true)
+            .with_write_with_if_match(true)
+            .with_write_with_if_not_exists(true)
+            .with_delete(true)
+            .with_delete_with_if_match(true)
+    }
+
+    fn hints(&self) -> Hints {
+        Hints::new().with_shared(true)
     }
 
     async fn create_dir(

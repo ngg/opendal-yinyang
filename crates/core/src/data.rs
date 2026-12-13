@@ -325,10 +325,10 @@ pub struct DataStore {
 impl DataStore {
     pub fn new(operator: Operator, filesystem: NodeId) -> Result<Self> {
         let capability = operator.info().capability();
-        if !capability.read
-            || !capability.write
-            || !capability.write_can_multi
-            || !capability.write_with_if_not_exists
+        if !capability.read()
+            || !capability.write()
+            || !capability.write_can_multi()
+            || !capability.write_with_if_not_exists()
         {
             return Err(Error::unsupported(
                 "open content binding",

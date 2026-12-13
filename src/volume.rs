@@ -230,19 +230,19 @@ impl StorageCapabilities {
         let capability = operator.info().capability();
         Self {
             scheme: operator.info().scheme().to_string(),
-            stat: capability.stat,
-            read: capability.read,
-            list: capability.list,
-            list_with_recursive: capability.list_with_recursive,
-            read_with_version: capability.read_with_version,
-            read_with_if_match: capability.read_with_if_match,
-            write: capability.write,
-            write_can_multi: capability.write_can_multi,
-            write_can_empty: capability.write_can_empty,
-            write_with_if_match: capability.write_with_if_match,
-            write_with_if_not_exists: capability.write_with_if_not_exists,
-            delete: capability.delete,
-            delete_with_if_match: capability.delete_with_if_match,
+            stat: capability.stat(),
+            read: capability.read(),
+            list: capability.list(),
+            list_with_recursive: capability.list_with_recursive(),
+            read_with_version: capability.read_with_version(),
+            read_with_if_match: capability.read_with_if_match(),
+            write: capability.write(),
+            write_can_multi: capability.write_can_multi(),
+            write_can_empty: capability.write_can_empty(),
+            write_with_if_match: capability.write_with_if_match(),
+            write_with_if_not_exists: capability.write_with_if_not_exists(),
+            delete: capability.delete(),
+            delete_with_if_match: capability.delete_with_if_match(),
         }
     }
 }
@@ -345,16 +345,16 @@ impl StorageRequirement {
         match self {
             Self::ManagedObject | Self::ManagedService => {
                 for (supported, name) in [
-                    (capability.read, "read"),
-                    (capability.write, "write"),
-                    (capability.write_can_multi, "multi-write"),
-                    (capability.write_with_if_not_exists, "conditional-create"),
+                    (capability.read(), "read"),
+                    (capability.write(), "write"),
+                    (capability.write_can_multi(), "multi-write"),
+                    (capability.write_with_if_not_exists(), "conditional-create"),
                 ] {
                     if !supported {
                         missing.push(name);
                     }
                 }
-                if self == Self::ManagedObject && !capability.write_with_if_match {
+                if self == Self::ManagedObject && !capability.write_with_if_match() {
                     missing.push("conditional-replace");
                 }
             }
@@ -362,11 +362,11 @@ impl StorageRequirement {
                 direct::validate_operator(operator).map_err(direct_admission_error)?;
                 if self != Self::DirectReadOnly {
                     for (supported, name) in [
-                        (capability.write, "write"),
-                        (capability.write_can_multi, "multi-write"),
-                        (capability.write_can_empty, "empty-write"),
-                        (capability.write_with_if_match, "conditional-replace"),
-                        (capability.write_with_if_not_exists, "conditional-create"),
+                        (capability.write(), "write"),
+                        (capability.write_can_multi(), "multi-write"),
+                        (capability.write_can_empty(), "empty-write"),
+                        (capability.write_with_if_match(), "conditional-replace"),
+                        (capability.write_with_if_not_exists(), "conditional-create"),
                     ] {
                         if !supported {
                             missing.push(name);
@@ -375,8 +375,8 @@ impl StorageRequirement {
                 }
                 if self == Self::DirectSync {
                     for (supported, name) in [
-                        (capability.delete, "delete"),
-                        (capability.delete_with_if_match, "conditional-delete"),
+                        (capability.delete(), "delete"),
+                        (capability.delete_with_if_match(), "conditional-delete"),
                     ] {
                         if !supported {
                             missing.push(name);

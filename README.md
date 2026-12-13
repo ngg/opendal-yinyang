@@ -1,13 +1,13 @@
 # Apache OpenDAL™ YinYang
 
-[![Build Status]][actions] [![Latest Version]][crates.io] [![Crate Downloads]][crates.io] [![MSRV 1.91.0]][msrv] [![Apache 2.0 licensed]][license] [![chat]][discord]
+[![Build Status]][actions] [![Latest Version]][crates.io] [![Crate Downloads]][crates.io] [![MSRV 1.95.0]][msrv] [![Apache 2.0 licensed]][license] [![chat]][discord]
 
 [build status]: https://img.shields.io/github/actions/workflow/status/apache/opendal-yinyang/ci.yml?branch=main
 [actions]: https://github.com/apache/opendal-yinyang/actions?query=branch%3Amain
 [latest version]: https://img.shields.io/crates/v/yinyang.svg
 [crates.io]: https://crates.io/crates/yinyang
 [crate downloads]: https://img.shields.io/crates/d/yinyang.svg
-[msrv 1.91.0]: https://img.shields.io/badge/MSRV-1.91.0-green?logo=rust
+[msrv 1.95.0]: https://img.shields.io/badge/MSRV-1.95.0-green?logo=rust
 [msrv]: https://www.whatrustisit.com
 [apache 2.0 licensed]: https://img.shields.io/crates/l/yinyang
 [license]: https://www.apache.org/licenses/LICENSE-2.0

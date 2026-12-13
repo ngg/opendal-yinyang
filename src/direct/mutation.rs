@@ -176,9 +176,9 @@ impl DirectMutation {
     pub fn capability(&self) -> DirectMutationCapability {
         let capability = self.operator.info().capability();
         DirectMutationCapability {
-            create: capability.write && capability.write_with_if_not_exists,
-            replace: capability.write && capability.write_with_if_match,
-            delete: capability.delete && capability.delete_with_if_match,
+            create: capability.write() && capability.write_with_if_not_exists(),
+            replace: capability.write() && capability.write_with_if_match(),
+            delete: capability.delete() && capability.delete_with_if_match(),
         }
     }
 

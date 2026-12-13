@@ -39,6 +39,7 @@ uuid.workspace = true
 [dev-dependencies]
 opendal = { workspace = true, features = [
   "http-transport-reqwest",
+  "reqsign-rustcrypto",
   "services-memory",
   "services-s3",
 ] }

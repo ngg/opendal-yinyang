@@ -425,6 +425,7 @@ async fn verify_empty_directory_marker(
     path: &str,
     etag: Option<&str>,
 ) -> Result<()> {
+    reject_dot_components(path)?;
     let etag = etag.ok_or_else(|| {
         Error::new(
             ErrorKind::Unsupported,
@@ -472,22 +473,22 @@ pub fn validate_operator(operator: &Operator) -> Result<()> {
     }
     let capability = operator.info().capability();
     let mut missing = Vec::new();
-    if !capability.stat {
+    if !capability.stat() {
         missing.push("stat");
     }
-    if !capability.read {
+    if !capability.read() {
         missing.push("read");
     }
-    if !capability.list {
+    if !capability.list() {
         missing.push("list");
     }
-    if !capability.list_with_recursive {
+    if !capability.list_with_recursive() {
         missing.push("recursive-list");
     }
-    if !capability.read_with_version {
+    if !capability.read_with_version() {
         missing.push("version-read");
     }
-    if !capability.read_with_if_match {
+    if !capability.read_with_if_match() {
         missing.push("if-match-read");
     }
     if missing.is_empty() {
@@ -947,7 +948,23 @@ fn pin_value(value: Option<&str>) -> Option<&str> {
     value.filter(|value| !value.is_empty() && *value != "null")
 }
 
+fn reject_dot_components(key: &str) -> Result<()> {
+    // OpenDAL removes `.` from operation paths, and its reqwest transport
+    // resolves both dot components when it parses the request URL.
+    if key
+        .split('/')
+        .any(|component| matches!(component, "." | ".."))
+    {
+        return Err(Error::new(
+            ErrorKind::InvalidName,
+            format!("object key {key:?} contains a dot path component"),
+        ));
+    }
+    Ok(())
+}
+
 fn represent_key(record: &ObjectRecord) -> Result<Vec<String>> {
+    reject_dot_components(&record.key)?;
     if record.key.is_empty() {
         return Err(Error::new(
             ErrorKind::InvalidName,
@@ -1206,9 +1223,9 @@ mod tests {
 
     #[test]
     fn direct_keys_reverse_only_canonical_paths() {
-        let key = DirectKey::from_path("100%25/%2E%2E/café").unwrap();
-        assert_eq!(key.as_str(), "100%/../café");
-        assert_eq!(key.path().unwrap(), "100%25/%2E%2E/café");
+        let key = DirectKey::from_path("100%25/.hidden/café").unwrap();
+        assert_eq!(key.as_str(), "100%/.hidden/café");
+        assert_eq!(key.path().unwrap(), "100%25/.hidden/café");
 
         for invalid in [
             "",
@@ -1219,6 +1236,8 @@ mod tests {
             "100%2fname",
             "%2e",
             "plain/..",
+            "dir/%2E/file",
+            "dir/%2E%2E/file",
         ] {
             let error = DirectKey::from_path(invalid).unwrap_err();
             assert_eq!(error.kind(), ErrorKind::InvalidName, "{invalid:?}");
@@ -1297,6 +1316,16 @@ mod tests {
         let error = DirectSnapshot::build(namespace(), vec![record(&name, false)]).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::InvalidName);
         assert!(error.to_string().contains("NAME_MAX"));
+    }
+
+    #[test]
+    fn snapshot_rejects_keys_whose_dot_components_would_be_normalized() {
+        for (key, directory) in [("dir/./file", false), ("dir/../", true)] {
+            let error =
+                DirectSnapshot::build(namespace(), vec![record(key, directory)]).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::InvalidName);
+            assert!(error.to_string().contains(key));
+        }
     }
 
     #[test]

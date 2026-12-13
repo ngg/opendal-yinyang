@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      YINYANG_MSRV: "1.91.0"
+      YINYANG_MSRV: "1.95.0"
     steps:
       - uses: actions/checkout@v7
 

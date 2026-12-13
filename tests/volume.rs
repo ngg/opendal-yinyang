@@ -25,21 +25,21 @@ fn direct_operator(backend: &TestBackend, conditional_delete: bool) -> opendal::
     backend
         .operator()
         .layer(opendal::layers::CapabilityOverrideLayer::new(
-            move |mut capability| {
-                capability.stat = true;
-                capability.read = true;
-                capability.list = true;
-                capability.list_with_recursive = true;
-                capability.read_with_version = true;
-                capability.read_with_if_match = true;
-                capability.write = true;
-                capability.write_can_multi = true;
-                capability.write_can_empty = true;
-                capability.write_with_if_match = true;
-                capability.write_with_if_not_exists = true;
-                capability.delete = conditional_delete;
-                capability.delete_with_if_match = conditional_delete;
+            move |capability| {
                 capability
+                    .with_stat(true)
+                    .with_read(true)
+                    .with_list(true)
+                    .with_list_with_recursive(true)
+                    .with_read_with_version(true)
+                    .with_read_with_if_match(true)
+                    .with_write(true)
+                    .with_write_can_multi(true)
+                    .with_write_can_empty(true)
+                    .with_write_with_if_match(true)
+                    .with_write_with_if_not_exists(true)
+                    .with_delete(conditional_delete)
+                    .with_delete_with_if_match(conditional_delete)
             },
         ))
 }

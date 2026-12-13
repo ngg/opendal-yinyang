@@ -922,11 +922,11 @@ fn validate_backend(operator: &Operator) -> Result<()> {
     let info = operator.info();
     let cap = info.capability();
     if info.scheme() != "s3"
-        || !cap.read
-        || !cap.write
-        || !cap.write_can_multi
-        || !cap.write_with_if_match
-        || !cap.write_with_if_not_exists
+        || !cap.read()
+        || !cap.write()
+        || !cap.write_can_multi()
+        || !cap.write_with_if_match()
+        || !cap.write_with_if_not_exists()
     {
         return Err(Error::unsupported(
             "open object authority",

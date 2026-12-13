@@ -83,7 +83,6 @@ Each component is mapped as follows:
 
 - a literal `%` becomes `%25`;
 - NUL, ASCII controls and DEL become uppercase `%HH`;
-- the exact components `.` and `..` have every byte percent-encoded;
 - all other UTF-8 bytes are preserved as-is.
 
 Because `%` is always escaped, an encoded token cannot collide with a literal
@@ -95,6 +94,8 @@ rejected.
 The observation also rejects, with the original object keys in the diagnostic:
 
 - an empty, leading or repeated path component;
+- a `.` or `..` component, because OpenDAL's S3 transport can resolve it to a
+  different object key;
 - a non-empty directory marker;
 - a file-prefix collision such as keys `a` and `a/b`;
 - any two keys that map to one path.

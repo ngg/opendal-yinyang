@@ -6,7 +6,7 @@ Thank you for contributing to Apache OpenDAL™ YinYang.
 
 Install Rust with [rustup]. Rustup reads the repository's
 `rust-toolchain.toml`, selects the stable toolchain, and installs rustfmt and
-Clippy automatically. The minimum supported Rust version is 1.91.0, as
+Clippy automatically. The minimum supported Rust version is 1.95.0, as
 configured in `Cargo.toml`.
 
 The lint and compliance tasks also use Taplo, typos, Hawkeye, and cargo-deny.
